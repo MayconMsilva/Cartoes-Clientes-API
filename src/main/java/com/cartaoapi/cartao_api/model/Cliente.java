@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -38,10 +39,15 @@ public class Cliente {
     @Email(message = "Email Inválido")
     private String email;
 
+    @Column(name = "criado_em", nullable = false, updatable = false)
+    private LocalDateTime criadoEm;
 
-    private LocalDateTime criadoEm = LocalDateTime.now();
-
-
+    @PrePersist
+    protected void onCreate() {
+        if (this.criadoEm == null) {
+            this.criadoEm = LocalDateTime.now();
+        }
+    }
 
     //Um Cliente pode ter vários cartões
     // mappedBy = "cliente" -> o campo na entidade Cartao que faz a ligacao
@@ -50,5 +56,6 @@ public class Cliente {
 
     @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @ToString.Exclude
+    @JsonManagedReference(value = "cliente-cartao")
     private List<Cartao> cartoes;
 }

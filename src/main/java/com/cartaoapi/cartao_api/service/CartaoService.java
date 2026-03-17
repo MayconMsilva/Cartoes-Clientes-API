@@ -49,7 +49,11 @@ public class CartaoService {
     // Método para Emitir Cartão
     public Cartao emitirCartao(CartaoRequestDTO dto){
         Cliente cliente = clienteService.buscarPorId(dto.getClienteId());
-
+        
+        // Validar que cliente foi encontrado
+        if (cliente == null) {
+            throw new IllegalArgumentException("Cliente não pôde ser carregado");
+        }
 
         Cartao cartao = Cartao.builder()
                 .cliente(cliente)
@@ -59,6 +63,11 @@ public class CartaoService {
                 .dataVencimento(LocalDate.now().withDayOfMonth(15))//vence todo dia 15
                 .status(StatusCartao.ATIVO)
                 .build();
+        
+        // Validar antes de salvar
+        if (cartao.getCliente() == null) {
+            throw new IllegalStateException("Cliente é nulo após build do cartão");
+        }
 
         return cartaoRepository.save(cartao);
     }
@@ -99,6 +108,7 @@ public class CartaoService {
                 .descricao(dto.getDescricao())
                 .valor(dto.getValor())
                 .categoria(dto.getCategoria())
+                .status("APROVADA")
                 .build();
 
         return compraRepository.save(compra);

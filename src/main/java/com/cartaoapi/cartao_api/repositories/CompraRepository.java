@@ -15,6 +15,7 @@ public interface CompraRepository extends JpaRepository<Compra, UUID> {
     // @Query: quando o nome do método ficaria complexo demais, escrevemos o JPQL na mão
     // JPQL usa nomes das classes Java, não nomes das tabelas SQL
 
-    @Query("SELECT c FROM c WHERE c.cartao.id = :cartaoId" + "and c.realizadaEm BETWEEN :inicio AND :fim" + "ORDER BY c.realizadaEn DESC")
+    @Query("SELECT c FROM Compra c WHERE c.cartao.id = :cartaoId" +
+            " AND c.realizadaEm BETWEEN :inicio AND :fim" + " ORDER BY c.realizadaEm DESC")
     List<Compra> findByCartaoIdAndPeriodo(UUID cartaoId, LocalDateTime inicio, LocalDateTime fim);
 }

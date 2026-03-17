@@ -3,6 +3,8 @@ package com.cartaoapi.cartao_api.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -29,8 +31,9 @@ public class Cartao {
 
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cliente", nullable = false)
-    @ToString.Exclude
+    @JoinColumn(name = "cliente_id", nullable = false)
+    @NonNull
+    @JsonBackReference(value = "cliente-cartao")
     private Cliente cliente;
 
     @Column(name = "numero_cartao", nullable = false, unique = true)
@@ -50,10 +53,20 @@ public class Cartao {
     private StatusCartao status = StatusCartao.ATIVO;
 
     @Column(name = "criado_em", nullable = false, updatable = false)
-    private LocalDateTime criadoEm = LocalDateTime.now();
+    private LocalDateTime criadoEm;
 
+    @PrePersist
+    protected void onCreate() {
+        if (this.criadoEm == null) {
+            this.criadoEm = LocalDateTime.now();
+        }
+        if (this.cliente == null) {
+            throw new IllegalStateException("Cliente não pode ser nulo ao persistir Cartão");
+        }
+    }
 
     @OneToMany(mappedBy = "cartao", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @ToString.Exclude
+    @JsonManagedReference(value = "cartao-compras")
     private List<Compra> compras;
 }
